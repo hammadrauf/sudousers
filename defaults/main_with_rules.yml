@@ -1,0 +1,19 @@
+---
+su_users:
+  - username: "{{ su_vault_vmuser1 }}"
+    password: "{{ su_vault_vmpwd1 }}"
+    is_super_user: true
+    sudo_rules: []    
+  - username: "{{ su_vault_vmuser2 }}"
+    password: "{{ su_vault_vmpwd2 }}"
+    is_super_user: false
+    sudo_rules:
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl reload httpd"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl restart httpd"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl status httpd"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl reload apache2"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl restart apache2"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl status apache2"
+      - "ALL=(root)   NOPASSWD: /usr/sbin/apachectl configtest"
+      - "ALL=(root)   NOPASSWD: /usr/bin/apachectl *"
+      - "ALL=(root)   NOPASSWD: /usr/sbin/a2enmod *"

@@ -40,6 +40,28 @@ su_vault_vmpwd1: user01-password-hashed
 su_vault_vmuser2: user02
 su_vault_vmpwd2: user02-password-hashed
 ```
+  
+Example 2 - Restricted Sudo
+```
+su_users:
+  - username: "{{ su_vault_vmuser1 }}"
+    password: "{{ su_vault_vmpwd1 }}"
+    is_super_user: true
+    sudo_rules: []    
+  - username: "{{ su_vault_vmuser2 }}"
+    password: "{{ su_vault_vmpwd2 }}"
+    is_super_user: false
+    sudo_rules:
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl reload httpd"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl restart httpd"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl status httpd"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl reload apache2"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl restart apache2"
+      - "ALL=(root)   NOPASSWD: /usr/bin/systemctl status apache2"
+      - "ALL=(root)   NOPASSWD: /usr/sbin/apachectl configtest"
+      - "ALL=(root)   NOPASSWD: /usr/bin/apachectl *"
+      - "ALL=(root)   NOPASSWD: /usr/sbin/a2enmod *"      
+```
 
 Dependencies
 ------------
@@ -60,7 +82,7 @@ Testing with Molecule
 Launch Podman instances outside of Molecule/Ansible by using the following commands:
 ```
 podman run -d --name debian12 --hostname debian12 -it docker.io/hammadrauf/dockerdeb12:latest sleep infinity & wait
-podman run -d --name fedora40 --hostname fedora40 -it docker.io/hammadrauf/fedora40:latest
+podman run -d --name fedora40 --hostname fedora44 -it docker.io/hammadrauf/fedora44:latest
 podman run -d --name ubuntu --hostname ubuntu -it docker.io/hammadrauf/ubuntunoble:latest sleep infinity & wait
 ```
 

@@ -1,35 +1,28 @@
 ---
 - name: Create
   hosts: localhost
-  connection: local
-  gather_facts: false
-  # no_log: "{{ molecule_no_log }}"
+  gather_facts: true
+  vars:
+    molecule_yml: "{{ lookup('file', 'molecule.yml') | from_yaml }}"
   tasks:
-    # TODO: Developer must implement and populate 'server' variable
+    - name: Start podman test containers
+      containers.podman.podman_container:
+        name: "{{ item.name }}"
+        image: "{{ item.image }}"
+        hostname: "{{ item.name }}"
+        command: "{{ item.command | default('sleep infinity') }}"
+        state: started
+        detach: true
+      loop: "{{ molecule_yml.platforms }}"
+      register: podman_containers
 
-    - name: Create instance config
-      when: server.changed | default(false) | bool  # noqa no-handler
-      block:
-        - name: Populate instance config dict  # noqa jinja
-          ansible.builtin.set_fact:
-            instance_conf_dict: {}
-            # instance': "{{ }}",
-            # address': "{{ }}",
-            # user': "{{ }}",
-            # port': "{{ }}",
-            # 'identity_file': "{{ }}", }
-          with_items: "{{ server.results }}"
-          register: instance_config_dict
+    - name: Populate instance config
+      ansible.builtin.set_fact:
+        instance_conf: "{{ instance_conf | default([]) + [{'instance': item.item.name, 'user': 'root', 'connection': 'containers.podman.podman'}] }}"
+      loop: "{{ podman_containers.results }}"
 
-        - name: Convert instance config dict to a list
-          ansible.builtin.set_fact:
-            instance_conf: "{{ instance_config_dict.results | map(attribute='ansible_facts.instance_conf_dict') | list }}"
-
-        - name: Dump instance config
-          ansible.builtin.copy:
-            content: |
-              # Molecule managed
-
-              {{ instance_conf | to_json | from_json | to_yaml }}
-            dest: "{{ molecule_instance_config }}"
-            mode: "0600"
+    - name: Dump instance config
+      ansible.builtin.copy:
+        content: "{{ instance_conf | to_yaml }}"
+        dest: "{{ molecule_ephemeral_directory }}/instance_config.yml"
+        mode: "0600"

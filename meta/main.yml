@@ -4,7 +4,7 @@ galaxy_info:
   description: |
     Debian/RHEL creation of Super User with sudo permissions. Also sets the NOPASSWD
     flag so that Password is not asked on sudo usage.
-  company: No Company
+  company: hexword.ca
   license: MIT
   min_ansible_version: "2.1"
   role_name: sudousers
