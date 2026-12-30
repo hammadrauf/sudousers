@@ -5,6 +5,13 @@ name: CI
   push:
     branches:
       - master
+      - main
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Optional branch name to build (for manual runs)
+        required: false
+        default: ''    
   schedule:
     - cron: "15 2 * * 5"
 

@@ -8,8 +8,17 @@
 name: Release
 'on':
   push:
+    branches:
+      - main
+      - master
     tags:
       - '*'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Optional branch name to build (for manual runs)
+        required: false
+        default: ''
 
 defaults:
   run:
