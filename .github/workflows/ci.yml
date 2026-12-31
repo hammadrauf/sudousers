@@ -49,7 +49,7 @@ jobs:
           ANSIBLE_COLLECTIONS_PATH: "~/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           ansible-galaxy collection list containers.podman || true
-          ansible-config dump | grep COLLECTIONS_PATHS        
+          ansible-config dump | grep COLLECTIONS_PATHS
           ansible-lint .
 
       - name: Run Molecule tests.
