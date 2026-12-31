@@ -1,17 +1,9 @@
 ---
 name: CI
 'on':
+  workflow_call:
   pull_request:
-  push:
-    branches:
-      - master
-      - main
   workflow_dispatch:
-    inputs:
-      branch:
-        description: Optional branch name to build (for manual runs)
-        required: false
-        default: ''
   schedule:
     - cron: "15 2 * * 5"
 
@@ -21,8 +13,8 @@ defaults:
 
 jobs:
 
-  lint:
-    name: Lint
+  lintAndtest:
+    name: Run lints and tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out the codebase.
@@ -36,8 +28,22 @@ jobs:
           python-version: '3.x'
 
       - name: Install test dependencies.
-        run: pip3 install yamllint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pipx podman
+          pipx ensurepath
+          sudo apt remove --purge -y ansible ansible-core ansible-lint molecule yamllint || true
+          pipx install -y --include-deps ansible-lint
+          pipx inject --include-apps ansible-lint molecule yamllint
 
-      - name: Lint code.
+      - name: YamlLint code.
         run: |
           yamllint .
+
+      - name: Ansible Lint code.
+        run: |
+          ansible-lint .
+
+      - name: Run Molecule tests.
+        run: |
+          molecule test
