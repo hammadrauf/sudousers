@@ -41,7 +41,7 @@ jobs:
           yamllint .
 
       - name: Configure Ansible collection path
-        run: echo "ANSIBLE_COLLECTIONS_PATH=$HOME/.ansible/collections:/usr/share/ansible/collections" >> "$GITHUB_ENV"
+        run: echo "ANSIBLE_COLLECTIONS_PATH=$HOME/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections" >> "$GITHUB_ENV"
 
       - name: Ansible Lint code.
         run: |
