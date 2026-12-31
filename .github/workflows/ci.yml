@@ -35,7 +35,7 @@ jobs:
           pipx --version
           sudo apt remove --purge -y ansible ansible-core ansible-lint molecule yamllint || true
           pipx install --include-deps ansible-lint
-          pipx inject --include-apps ansible-lint molecule yamllint molecule-plugins[podman] molecule-podman
+          pipx inject --include-apps ansible-lint molecule yamllint molecule-podman
 
       - name: Install Ansible collections
         run: ansible-galaxy collection install containers.podman -p ~/.ansible/collections
