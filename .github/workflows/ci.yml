@@ -32,8 +32,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pipx podman
           pipx ensurepath
+          pipx --version
           sudo apt remove --purge -y ansible ansible-core ansible-lint molecule yamllint || true
-          pipx install -y --include-deps ansible-lint
+          pipx install --include-deps ansible-lint
           pipx inject --include-apps ansible-lint molecule yamllint
 
       - name: YamlLint code.
