@@ -40,15 +40,16 @@ jobs:
         run: |
           yamllint .
 
-      - name: Configure Ansible collection path
-        run: echo "ANSIBLE_COLLECTIONS_PATH=$HOME/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections" >> "$GITHUB_ENV"
-
       - name: Ansible Lint code.
+        env:
+          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           ansible-galaxy collection list containers.podman || true
           ansible-config dump | grep COLLECTIONS_PATHS
           ansible-lint .
 
       - name: Run Molecule tests.
+        env:
+          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           molecule test
