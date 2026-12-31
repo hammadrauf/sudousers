@@ -31,7 +31,7 @@ jobs:
         run: |
           pipx install --include-deps ansible-lint
           pipx inject --include-apps ansible-lint molecule yamllint
-          pipx inject ansible-lint molecule-podman
+          #pipx inject ansible-lint molecule-podman
           pipx inject ansible-lint molecule-plugins[podman]
 
       - name: Install Ansible collections
@@ -39,8 +39,10 @@ jobs:
           ansible-galaxy collection install containers.podman
           echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/containers"
           sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/containers"
-          echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/"
-          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/"
+          echo "ls -la ${HOME}/.ansible/collections"
+          sudo ls -la "${HOME}/.ansible/collections"
+          echo "ls -la /usr/share/ansible/collections"
+          sudo ls -la "/usr/share/ansible/collections"
 
       - name: YamlLint code.
         run: |
