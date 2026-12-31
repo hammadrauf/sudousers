@@ -37,10 +37,10 @@ jobs:
       - name: Install Ansible collections
         run: |
           ansible-galaxy collection install containers.podman
-          echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/conatiners"
+          echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/containers"
           sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/containers"
-          echo "ls -la /opt/pipx/venvs/ansible-core/lib/"
-          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/"
+          echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/"
+          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/"
 
       - name: YamlLint code.
         run: |
@@ -48,7 +48,7 @@ jobs:
 
       - name: Ansible Lint code.
         env:
-          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
+          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:${HOME}/.ansible/collections/ansible_collections:/usr/share/ansible/collections:/usr/share/ansible/collections/ansible-collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           ansible-galaxy collection list containers.podman || true
           ansible-config dump | grep COLLECTIONS_PATHS
@@ -56,6 +56,6 @@ jobs:
 
       - name: Run Molecule tests.
         env:
-          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
+          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:${HOME}/.ansible/collections/ansible_collections:/usr/share/ansible/collections:/usr/share/ansible/collections/ansible-collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           molecule test
