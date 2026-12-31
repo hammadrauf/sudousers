@@ -35,7 +35,7 @@ jobs:
           pipx --version
           sudo apt remove --purge -y ansible ansible-core ansible-lint molecule yamllint || true
           pipx install --include-deps ansible-lint
-          pipx inject --include-apps ansible-lint molecule yamllint
+          pipx inject --include-apps ansible-lint molecule yamllint molecule-plugins[podman] molecule-podman
 
       - name: Install Ansible collections
         run: ansible-galaxy collection install containers.podman -p ~/.ansible/collections
@@ -46,7 +46,7 @@ jobs:
 
       - name: Ansible Lint code.
         env:
-          ANSIBLE_COLLECTIONS_PATH: "~/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
+          ANSIBLE_COLLECTIONS_PATH: "~/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3*/site-packages/ansible_collections"
         run: |
           ansible-galaxy collection list containers.podman || true
           ansible-config dump | grep COLLECTIONS_PATHS
