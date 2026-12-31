@@ -51,7 +51,7 @@ jobs:
 
       - name: Ansible Lint code.
         env:
-          ANSIBLE_COLLECTIONS_PATH: ~/.ansible/collections:/usr/share/ansible/collections
+          ANSIBLE_COLLECTIONS_PATH: "~/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3*/site-packages/ansible_collections"
         run: |
           ansible-lint .
 
