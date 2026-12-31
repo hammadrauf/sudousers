@@ -28,6 +28,8 @@ jobs:
           python-version: '3.x'
 
       - name: Install test dependencies.
+        env:
+          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:${HOME}/.ansible/collections/ansible_collections:/usr/share/ansible/collections:/usr/share/ansible/collections/ansible-collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           pipx install --include-deps ansible-lint
           pipx inject --include-apps ansible-lint molecule yamllint
@@ -35,6 +37,8 @@ jobs:
           pipx inject ansible-lint molecule-plugins[podman]
 
       - name: Install Ansible collections
+        env:
+          ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:${HOME}/.ansible/collections/ansible_collections:/usr/share/ansible/collections:/usr/share/ansible/collections/ansible-collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           ansible-galaxy collection install containers.podman
           echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/containers"
