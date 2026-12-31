@@ -81,16 +81,6 @@ None.
     - role: hammadrauf.sudousers
 ```
 
-## Testing with Molecule
-
-Launch Podman instances outside of Molecule/Ansible with the following commands:
-
-```bash
-podman run -d --name debian12 --hostname debian12 -it docker.io/hammadrauf/dockerdeb12:latest sleep infinity & wait
-podman run -d --name fedora40 --hostname fedora44 -it docker.io/hammadrauf/fedora44:latest
-podman run -d --name ubuntu --hostname ubuntu -it docker.io/hammadrauf/ubuntunoble:latest sleep infinity & wait
-```
-
 ## Set Up the Role Development Environment
 
 Use the following `pipx` commands to set up the role development environment. First, make sure `pipx` is available. These commands are for Debian/Ubuntu:
@@ -119,6 +109,25 @@ ansible-lint --version
 yamllint --version
 molecule --version
 ```
+
+## Testing with Molecule
+
+Molecule uses its Podman driver to create and manage the test containers defined in `molecule/default/molecule.yml`; you do not need to start the containers manually.
+
+Run the complete test scenario:
+
+```console
+molecule test
+```
+
+For individual stages, create the containers, apply the role, and then remove the containers:
+
+```console
+molecule create
+molecule converge
+molecule destroy
+```
+
 
 ## Linux User Password Hashing
 

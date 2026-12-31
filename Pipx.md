@@ -27,3 +27,8 @@ When you run `pipx install <app>`, `pipx` automates a four-step lifecycle:
 
 - **Project dependencies:** `pipx` doesn't manage library imports for your own projects. Use `venv`, `uv`, Poetry, or Conda for application or role code you're developing.
 - **System packages and cross-environment CLI conflicts:** `pipx` doesn't reconcile system (`apt`) packages or conflicting CLIs across virtual environments. If `/usr/bin` has an older or conflicting binary ahead of `~/.local/bin` on `PATH`—or if two environments expose overlapping CLI names (such as `ansible` or `ansible-playbook` from `ansible-lint` and `molecule` installs)—the shell resolves whichever executable wins in `PATH` order. This can cause a CLI-versus-module version mismatch.
+
+## References
+
+- [Pipx Main Page](https://pipx.pypa.io/stable/)
+- [Pipx Getting Started](https://pipx.pypa.io/latest/tutorial/getting-started.html)
