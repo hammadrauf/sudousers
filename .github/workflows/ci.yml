@@ -32,11 +32,12 @@ jobs:
           pipx install --include-deps ansible-lint
           pipx inject --include-apps ansible-lint molecule yamllint
           pipx inject ansible-lint molecule-podman
+          pipx inject ansible-lint molecule-plugins[podman]
 
       - name: Install Ansible collections
         run: |
           ansible-galaxy collection install containers.podman
-          ls -la "${HOME}/.ansible/collections/ansible_collections/containers/podman"
+          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
 
       - name: YamlLint code.
         run: |
