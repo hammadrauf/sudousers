@@ -1,7 +1,7 @@
 ---
 # tasks file for sudousers
 - name: "Debug OS Family"
-  ansible.builtin.debug: 
+  ansible.builtin.debug:
     var: ansible_os_family
 - name: Load OS specific Vars file
   ansible.builtin.include_vars: "{{ item }}"

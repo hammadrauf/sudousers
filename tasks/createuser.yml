@@ -94,9 +94,9 @@
       ansible.builtin.lineinfile:
         path: /etc/sudoers
         line: "{{ item.username }}       {{ srule }}"
-        validate: /usr/sbin/visudo -cf %s      
+        validate: /usr/sbin/visudo -cf %s
       with_items:
         - "{{ item.sudo_rules }}"
       loop_control:
         loop_var: srule
-        label: "{{ srule }}"         
+        label: "{{ srule }}"

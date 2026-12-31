@@ -11,7 +11,7 @@ name: CI
       branch:
         description: Optional branch name to build (for manual runs)
         required: false
-        default: ''    
+        default: ''
   schedule:
     - cron: "15 2 * * 5"
 
