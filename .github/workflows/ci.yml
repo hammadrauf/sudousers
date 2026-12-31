@@ -34,7 +34,9 @@ jobs:
           pipx inject ansible-lint molecule-podman
 
       - name: Install Ansible collections
-        run: ansible-galaxy collection install containers.podman -p "${HOME}/.ansible/collections"
+        run: |
+          ansible-galaxy collection install containers.podman
+          ls -la "${HOME}/.ansible/collections/ansible_collections/containers/podman"
 
       - name: YamlLint code.
         run: |
@@ -51,5 +53,6 @@ jobs:
       - name: Run Molecule tests.
         env:
           ANSIBLE_COLLECTIONS_PATH: "${HOME}/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
+          ANSIBLE_COLLECTIONS_PATHS: "${HOME}/.ansible/collections:/usr/share/ansible/collections:/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
         run: |
           molecule test
