@@ -1,10 +1,24 @@
 ---
 extends: default
 
-rules:
-  line-length:
-    max: 180
-    level: warning
-
 ignore: |
+  .venv/
+  .cache/
+  molecule/*/.venv/
   .github/workflows/stale.yml
+
+rules:
+  braces:
+    max-spaces-inside: 1
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  line-length:
+    max: 160
+    level: warning
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  truthy:
+    allowed-values: ["true", "false", "yes", "no"]
+    check-keys: false

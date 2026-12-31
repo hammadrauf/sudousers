@@ -37,6 +37,9 @@ jobs:
           pipx install --include-deps ansible-lint
           pipx inject --include-apps ansible-lint molecule yamllint
 
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install containers.podman          
+
       - name: YamlLint code.
         run: |
           yamllint .
