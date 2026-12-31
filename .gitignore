@@ -1,0 +1,17 @@
+# Ansible-generated files
+*.retry
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.ansible/
+.ansible-lint/
+.yamllint/
+# Local vault password files
+.vault_pass
+.vault-password
+*.vault_pass
+*.vault-password
+# Do Not Ignore the Default secrets file - public domain information.
+!/defaults/secrets.yml
+!/molecule/default/vars/secrets.yml

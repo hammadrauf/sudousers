@@ -1,7 +1,7 @@
 ---
 - name: "Create User  and configure sudo block - {{ item.username }}"
   block:
-    - name: "Create User {{ item.username }}, if is a Super User."
+    - name: "Create User (if is a Super User) {{ item.username }}"
       ansible.builtin.user:
         name: "{{ item.username }}"
         password: "{{ item.password }}"
@@ -11,7 +11,7 @@
         expires: -1
       when: item.is_super_user|bool
 
-    - name: "Create User {{ item.username }}, if is not a Super User."
+    - name: "Create User (if is not a Super User) {{ item.username }}"
       ansible.builtin.user:
         name: "{{ item.username }}"
         password: "{{ item.password }}"
@@ -28,7 +28,8 @@
         mode: "0700"
 
     - name: Check if running from Vagrant or other method, by checking User vagrant folder
-      ansible.builtin.stat: path=/home/vagrant
+      ansible.builtin.stat:
+        path: /home/vagrant
       register: st
 
     - name: "Append user Public key to Authorized_keys for {{ item.username }}"
@@ -38,7 +39,8 @@
       when: st.stat.exists
 
     - name: Check if running from Terraform or other method, by checking User vagrant folder
-      ansible.builtin.stat: path=/home/terraform
+      ansible.builtin.stat:
+        path: /home/terraform
       register: stt
 
     - name: "Copy user Public key to Authorized_keys for {{ item.username }}"
