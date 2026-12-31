@@ -38,13 +38,20 @@ jobs:
           pipx inject --include-apps ansible-lint molecule yamllint
 
       - name: Install Ansible collections
-        run: ansible-galaxy collection install containers.podman
+        run: ansible-galaxy collection install containers.podman -p ~/.ansible/collections
 
       - name: YamlLint code.
         run: |
           yamllint .
 
+      - name: Verify collections
+        run: |
+          ansible-galaxy collection list containers.podman || true
+          ansible-config dump | grep COLLECTIONS_PATHS
+
       - name: Ansible Lint code.
+        env:
+          ANSIBLE_COLLECTIONS_PATH: ~/.ansible/collections:/usr/share/ansible/collections
         run: |
           ansible-lint .
 
