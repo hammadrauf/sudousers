@@ -1,53 +1,48 @@
-Ansible Role: SudoUsers
-=======================
+# Ansible Role: SudoUsers
 
-This role creates User Accounts from a list, with sudo previliges on Debian based OS or RHEL based OS. It will also add NOPASSWD flag so that password is not asked.
+This role creates user accounts from a list and configures sudo privileges on Debian-based and RHEL-based systems. It can grant users `NOPASSWD` sudo access.
 
-Requirements
-------------
+## Requirements
 
-Any Debian or RHEL based Virtual Machine or Physical server where the Ansible user has SUDO permissions, and python3 is installed. Plus Package "sudo" must be installed.
+- A Debian-based or RHEL-based virtual machine or physical server.
+- Ansible with sudo permissions on the target host.
+- Python 3 installed on the target host.
+- The `sudo` package installed on the target host.
 
-Role Variables
---------------
+## Role Variables
 
-For a complete list please see defaults/main.yml.
-List of Users
-```
+For the complete list of variables, see [`defaults/main.yml`](./defaults/main.yml).
+
+### Example: Superuser and Restricted User
+
+```yaml
 su_users:
   - username: "{{ su_vault_vmuser1 }}"
     password: "{{ su_vault_vmpwd1 }}"
     is_super_user: true
-    sudo_rules: []    
+    sudo_rules: []
   - username: "{{ su_vault_vmuser2 }}"
     password: "{{ su_vault_vmpwd2 }}"
     is_super_user: false
     sudo_rules:
       - "ALL=(ALL)   NOPASSWD: /usr/bin/su - {{ su_vault_vmuser1 }}"
-      - "ALL=(root)   NOPASSWD: /bin/su - {{ su_vault_vmuser1 }}"    
+      - "ALL=(root)   NOPASSWD: /bin/su - {{ su_vault_vmuser1 }}"
 ```
-In the above example the first user is a Super user and sudo command is allowed (Super User). The 2nd user is a restricted user, with 2 sudo rules that allow him/her to switch to the 1st user using a command like:  
-```
+
+The first user is a superuser and can use sudo. The second user is restricted to the commands in `sudo_rules`. For example, the rules above allow the second user to switch to the first user:
+
+```bash
 sudo su - user1id
 ```
-In the above example for user2 only this 1 sudo command is allowed.
-  
-Secret User-names and Passwords should be stored in 'Secrets.yml'. Use
-ansible-vault and Password hasing. Do not commit Secrets.yml to Git/Source Control.
-```
-su_vault_vmuser1: user01
-su_vault_vmpwd1: user01-password-hashed
-su_vault_vmuser2: user02
-su_vault_vmpwd2: user02-password-hashed
-```
-  
-Example 2 - Restricted Sudo
-```
+
+### Example: Restricted Sudo
+
+```yaml
 su_users:
   - username: "{{ su_vault_vmuser1 }}"
     password: "{{ su_vault_vmpwd1 }}"
     is_super_user: true
-    sudo_rules: []    
+    sudo_rules: []
   - username: "{{ su_vault_vmuser2 }}"
     password: "{{ su_vault_vmpwd2 }}"
     is_super_user: false
@@ -60,55 +55,104 @@ su_users:
       - "ALL=(root)   NOPASSWD: /usr/bin/systemctl status apache2"
       - "ALL=(root)   NOPASSWD: /usr/sbin/apachectl configtest"
       - "ALL=(root)   NOPASSWD: /usr/bin/apachectl *"
-      - "ALL=(root)   NOPASSWD: /usr/sbin/a2enmod *"      
+      - "ALL=(root)   NOPASSWD: /usr/sbin/a2enmod *"
 ```
 
-Dependencies
-------------
+### Secrets
 
-None
+Store usernames and passwords in a secrets file, encrypt it with Ansible Vault, and do not commit the unencrypted file to source control. Passwords should be hashed.
 
-Example Playbook
-----------------
-
-```
-    - hosts: servers
-      roles:
-         - role: hammadrauf.sudousers
+```yaml
+su_vault_vmuser1: user01
+su_vault_vmpwd1: user01-password-hashed
+su_vault_vmuser2: user02
+su_vault_vmpwd2: user02-password-hashed
 ```
 
-Testing with Molecule
----------------------
-Launch Podman instances outside of Molecule/Ansible by using the following commands:
+## Dependencies
+
+None.
+
+## Example Playbook
+
+```yaml
+- hosts: servers
+  roles:
+    - role: hammadrauf.sudousers
 ```
+
+## Testing with Molecule
+
+Launch Podman instances outside of Molecule/Ansible with the following commands:
+
+```bash
 podman run -d --name debian12 --hostname debian12 -it docker.io/hammadrauf/dockerdeb12:latest sleep infinity & wait
 podman run -d --name fedora40 --hostname fedora44 -it docker.io/hammadrauf/fedora44:latest
 podman run -d --name ubuntu --hostname ubuntu -it docker.io/hammadrauf/ubuntunoble:latest sleep infinity & wait
 ```
 
+## Set Up the Role Development Environment
+
+Use the following `pipx` commands to set up the role development environment. First, make sure `pipx` is available. These commands are for Debian/Ubuntu:
+
+[What is Pipx?](./Pipx.md)
+
+```bash
+sudo apt update
+sudo apt install -y pipx podman
+pipx ensurepath
+```
+
+To avoid `ansible-core` version mismatches between system (`apt`) packages and `pipx` virtual environments, remove conflicting system Ansible and lint packages before installing through `pipx`:
+
+```bash
+sudo apt remove --purge -y ansible ansible-core ansible-lint molecule yamllint || true
+pipx install --include-deps ansible-lint
+pipx inject --include-apps ansible-lint molecule yamllint
+```
+
+Verify that the CLI tools are available and check their versions:
+
+```bash
+ansible --version
+ansible-lint --version
+yamllint --version
+molecule --version
+```
+
 ## Linux User Password Hashing
+
 ### Ubuntu / Debian
+
+```bash
+sudo apt update
+sudo apt install whois
+mkpasswd --method="sha-512" --salt="Thisisarandomsaltingstring"
 ```
-$ sudo apt update
-$ sudo apt install whois 
-$ mkpasswd --method="sha-512" --salt="Thisisarandomsaltingstring"
-Password: 
-$6$ieMLxPFShvi6rao9$XEAU9ZDvnPtL.sDuSdRi6M79sgD9254b/0wZvftBNvMOjj3pHJBCIe04x2M.JA7gZ7MwpBWat1t4WQDFziZPw1
-```
-### CentOS / Fedora
-```
-$ sudo dnf install expect
-$ mkpasswd --method="sha-512" --salt="Thisisarandomsaltingstring"
-Password: 
+
+Enter the password when prompted. Example output:
+
+```text
 $6$ieMLxPFShvi6rao9$XEAU9ZDvnPtL.sDuSdRi6M79sgD9254b/0wZvftBNvMOjj3pHJBCIe04x2M.JA7gZ7MwpBWat1t4WQDFziZPw1
 ```
 
-License
--------
+### CentOS / Fedora
+
+```bash
+sudo dnf install expect
+mkpasswd --method="sha-512" --salt="Thisisarandomsaltingstring"
+```
+
+Enter the password when prompted. Example output:
+
+```text
+$6$ieMLxPFShvi6rao9$XEAU9ZDvnPtL.sDuSdRi6M79sgD9254b/0wZvftBNvMOjj3pHJBCIe04x2M.JA7gZ7MwpBWat1t4WQDFziZPw1
+```
+
+## License
 
 MIT
 
-Author Information
-------------------
+## Author
 
 This role was created on May 10, 2024 by [Hammad Rauf](https://www.linkedin.com/in/hammadrauf/).
