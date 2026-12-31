@@ -37,7 +37,10 @@ jobs:
       - name: Install Ansible collections
         run: |
           ansible-galaxy collection install containers.podman
-          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections"
+          echo "ls -la /opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/conatiners"
+          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/python3.14/site-packages/ansible_collections/containers"
+          echo "ls -la /opt/pipx/venvs/ansible-core/lib/"
+          sudo ls -la "/opt/pipx/venvs/ansible-core/lib/"
 
       - name: YamlLint code.
         run: |
